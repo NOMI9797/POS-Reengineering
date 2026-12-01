@@ -189,6 +189,16 @@ Explain: "A new question about products goes in the repository. No service and n
 
 Run each command in your own Terminal (text enlarged), take the screenshot, and save it under `docs/screenshots/member-b/` with the name shown. SonarQube and database screenshots are already in `docs/screenshots/member-b-sonar/` and `member-b-db/`.
 
+How to capture on a Mac, from the repository root. Paste this helper once into the Terminal window:
+
+```bash
+shot() { mkdir -p docs/screenshots/member-b && screencapture -o -W "docs/screenshots/member-b/$1.png"; }
+```
+
+Then for each row: type `clear`, run the command, and when the output is on screen type `shot <name without .png>` (for example `shot b08-import-report`). The pointer turns into a camera: click the Terminal window. The picture is saved with the right name in the right folder. The first time, macOS may ask to allow Terminal to record the screen. Without the helper, press Cmd+Shift+4, then Space, click the window, and move the file from the Desktop.
+
+Do not add `| head` or `| less` to the commands: that cuts off the output file the script saves. If the output is longer than the window, make the window taller or the text smaller (Cmd −), or scroll and take a second shot with the "b" name.
+
 | # | Command | Save as | Must be visible |
 |---|---|---|---|
 | 1 | `./analysis/sonarqube/run-sonar-scan.sh` | `b01-sonar-scan.png` | `ANALYSIS SUCCESSFUL` |

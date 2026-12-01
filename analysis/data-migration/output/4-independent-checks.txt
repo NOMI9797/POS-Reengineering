@@ -1,0 +1,30 @@
+
+== 4. Independent checks: legacy files (awk/grep) against the database (SQL)
+
+-- Row counts: lines in each file = rows in each table
+table                      file lines table rows
+inventory_category                  5          5  OK
+inventory_product                  10         10  OK
+members_member                     11         11  OK
+discounts_discount                  5          5  OK
+auth_user                           2          2  OK
+vendors_vendor                      4          4  OK
+vendors_vendorcategory             20         20  OK
+sales_sale                          3          3  OK
+sales_saleline                      4          4  OK
+
+-- Control totals: the same sums computed from the file and from the table
+total                                   from file     from table
+units in stock                               3912           3912  OK
+stock value                              30244.00       30244.00  OK
+loyalty points                              20698          20698  OK
+units sold                                      8              8  OK
+sum of discount percents                      115            115  OK
+
+-- Referential integrity checked by the database engine
+sqlite> PRAGMA foreign_key_check;
+(no rows = no broken foreign key)
+sqlite> PRAGMA integrity_check;
+integrity_check
+---------------
+ok             

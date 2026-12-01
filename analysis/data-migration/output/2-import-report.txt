@@ -1,0 +1,51 @@
+
+== 2. Import the legacy files and print the validation report
+$ python manage.py import_legacy ../legacy-pos/data-sample
+Legacy import from ../legacy-pos/data-sample
+
+1. Rows per legacy file
+   File                Read  Imported  Rejected   Check
+   Category.dat           5         5         0   OK
+   VendorsCLO.dat         4         4         0   OK
+   VendorsDIA.dat         4         4         0   OK
+   VendorsMUG.dat         4         4         0   OK
+   VendorsSNA.dat         4         4         0   OK
+   VendorsSTA.dat         4         4         0   OK
+   Products.dat          10        10         0   OK
+   Members.dat           11        11         0   OK
+   Discounts.dat          5         5         0   OK
+   Storekeepers.dat       2         2         0   OK
+   Transactions.dat       4         4         0   OK
+   Total                 57        57         0   OK
+
+2. Rejected rows
+   none
+
+3. Data inconsistencies resolved
+   DS-4   16 row(s)  20 vendor lines in 5 files stored as 4 vendors plus 20 vendor-category links (repeated name/description rows removed)
+   DS-3   10 row(s)  category read from the product id prefix and stored as a foreign key
+   DS-5    1 row(s)  loyalty -1 stored as 0 points with has_purchased = False
+   DS-5    2 row(s)  start date ALWAYS stored as NULL
+   DS-5    2 row(s)  period ALWAYS stored as NULL
+   DS-5    5 row(s)  flag M / A stored as MEMBER / ALL
+   DS-7    2 row(s)  plain-text password stored as a salted hash
+   DS-1    4 row(s)  4 file lines stored as 3 sales plus 4 sale lines (member and date kept once per sale)
+   DS-6    1 row(s)  customer PUBLIC stored as member = NULL
+   DS-2    4 row(s)  unit price missing in the file: taken from the product's current price
+   DS-2    3 row(s)  discount, points and payment missing in the file: left NULL
+   D-B1    1 row(s)  member marked 'never purchased' but present in a sale: has_purchased set to True
+
+4. Rows now in the database
+   category                      5
+   product                      10
+   member                       11
+   discount                      5
+   storekeeper (auth_user)       2
+   vendor                        4
+   vendor_category              20
+   sale                          3
+   sale_line                     4
+
+5. Integrity
+   every row read is imported or rejected : OK
+   foreign-key check                       : OK

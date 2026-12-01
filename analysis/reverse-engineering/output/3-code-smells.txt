@@ -1,0 +1,188 @@
+
+== 3. Code smell evidence (grep on the unmodified legacy source)
+
+-- S-01 Large class with mixed responsibilities: what each Manager does itself
+class                  file I/O validation table model  GUI updates
+CategoryManager               2          3           1            1
+MemberManager                 2          5           1            3
+DiscountManager               2          0           1            1
+ProductManager                2          6           2            7
+StoreKeeperManager            1          0           0            0
+TransactionManager            2          7           1            1
+VendorManager                 2          0           0            0
+
+-- S-02 Duplicated code: the same load()/store()/getTableModel() in several classes
+load() methods            : 7
+   transaction/TransactionManager.java:53:    private void load() {
+   category/CategoryManager.java:34:    private void load() {
+   storekeeper/StoreKeeperManager.java:38:    private void load() {
+   product/ProductManager.java:47:    private void load() {
+   discount/DiscountManager.java:32:    private void load() {
+   customer/member/MemberManager.java:33:    private void load() {
+   vendor/VendorManager.java:34:    private void load() {
+store() methods           : 5
+   transaction/TransactionManager.java:210:    private void store() {
+   category/CategoryManager.java:117:    private void store() {
+   product/ProductManager.java:236:    private void store() {
+   discount/DiscountManager.java:144:    private void store() {
+   customer/member/MemberManager.java:152:    private void store() {
+'Files.lines -> splitCsv' : 6 copies (plus VendorManager's lineStream variant: 1)
+anonymous table models    : 7
+   transaction/TransactionManager.java:109:        return tableModel = new AbstractTableModel() {
+   transaction/Transaction.java:91:        return tableModel = new AbstractTableModel() {
+   category/CategoryManager.java:89:        return tableModel = new AbstractTableModel() {
+   product/ProductManager.java:177:        return tableModel = new AbstractTableModel() {
+   product/ProductManager.java:208:        return understockTableModel = new AbstractTableModel() {
+   discount/DiscountManager.java:103:        return tableModel = new AbstractTableModel() {
+   customer/member/MemberManager.java:120:        return tableModel = new AbstractTableModel() {
+
+-- S-03 Long method: longest methods (lines between the signature and the next method)
+   see section 2, rule java:S138 (methods longer than the limit) and java:S3776 (cognitive complexity)
+
+-- S-04 Duplicated business rule: the redemption cap is computed in three places
+   transaction/TransactionManager.java:27:    public static final int POINT_TO_DOLLAR = 5;
+   transaction/TransactionManager.java:154:        int debitPointDollarValue = debitPoint * POINT_TO_DOLLAR;
+   transaction/TransactionManager.java:161:            debitPoint = (int) (subtotalAfterDiscount / POINT_TO_DOLLAR);
+   transaction/TransactionManager.java:163:            debitPointDollarValue = debitPoint * POINT_TO_DOLLAR;
+   transaction/Transaction.java:83:        return redeemPoint * TransactionManager.POINT_TO_DOLLAR;
+   transaction/Transaction.java:207:        if (redeemPoint > total) redeemPoint = (int) total;
+   gui/checkout/ConfirmPaymentDialog.java:94:        JLabel redeemLabel = new JLabel("Redeem (1 point = $"+ TransactionManager.POINT_TO_DOLLAR + "):");
+   gui/checkout/ConfirmPaymentDialog.java:158:            int maxPoint = (int) (transaction.getSubtotalAfterDiscount() / TransactionManager.POINT_TO_DOLLAR);
+   gui/checkout/ConfirmPaymentDialog.java:159:            int memberPoint = member != null ? member.getLoyaltyPoint() : 0;
+   gui/checkout/ConfirmPaymentDialog.java:160:            if (memberPoint < 0) memberPoint = 0;
+   gui/checkout/ConfirmPaymentDialog.java:161:            if (memberPoint < maxPoint) maxPoint = memberPoint;
+   gui/checkout/ConfirmPaymentDialog.java:162:            String[] messages = { "Member Point Balance: " + memberPoint,
+   gui/checkout/ConfirmPaymentDialog.java:184:            if (redeemPoint > total) redeemPoint = (int) total;
+
+-- S-05 Layer violation: business classes importing the GUI toolkit
+   transaction/TransactionManager.java:18:import javax.swing.table.AbstractTableModel;
+   transaction/TransactionManager.java:19:import javax.swing.table.TableModel;
+   transaction/Transaction.java:8:import javax.swing.table.AbstractTableModel;
+   transaction/Transaction.java:9:import javax.swing.table.TableModel;
+   category/CategoryManager.java:5:import javax.swing.table.AbstractTableModel;
+   category/CategoryManager.java:6:import javax.swing.table.TableModel;
+   product/ProductManager.java:14:import javax.swing.table.AbstractTableModel;
+   product/ProductManager.java:15:import javax.swing.table.TableModel;
+   discount/DiscountManager.java:14:import javax.swing.table.AbstractTableModel;
+   discount/DiscountManager.java:15:import javax.swing.table.TableModel;
+   customer/member/MemberManager.java:11:import javax.swing.table.AbstractTableModel;
+   customer/member/MemberManager.java:12:import javax.swing.table.TableModel;
+business classes importing javax.swing: 6
+
+-- S-06 Magic numbers and strings
+   "ALWAYS"            4 occurrence(s) in 2 file(s)
+   "PUBLIC"            2 occurrence(s) in 2 file(s)
+   "MEMBER_FIRST"      1 occurrence(s) in 1 file(s)
+   "MEMBER_SUBSEQ"     1 occurrence(s) in 1 file(s)
+   "M"                 3 occurrence(s) in 2 file(s)
+   "A"                 2 occurrence(s) in 2 file(s)
+   "data/              6 occurrence(s) in 1 file(s)
+   == -1               2 occurrence(s) in 2 file(s)
+   != -1               1 occurrence(s) in 1 file(s)
+   > -1                6 occurrence(s) in 4 file(s)
+   = -1;               1 occurrence(s) in 1 file(s)
+   hard-coded column numbers in fireTableCellUpdated: 5
+
+-- S-07 Primitive obsession: money as double, structured id as String
+   'double' declarations in business classes: 21
+   transaction/TransactionManager.java:157:        double subtotalAfterDiscount = transaction.getSubtotalAfterDiscount();
+   transaction/Transaction.java:19:    private double subtotal;
+   transaction/Transaction.java:24:    private double payment;
+   transaction/Transaction.java:220:    public boolean setPayment(double payment) {
+   product/Product.java:14:    private double price;
+   product/Product.java:18:                   double price, int barcode, int threshold, int orderQuantity) {
+   product/ProductManager.java:51:                double price = Util.parseDoubleOrDefault(a[4], 0);
+   discount/DiscountManager.java:38:                double percent = Util.parseDoubleOrDefault(a[4], 0);
+   discount/Discount.java:15:    private double percent; // or restrict to int
+   discount/Discount.java:19:                    Date start, int period, double percent, boolean memberOnly) {
+   product id taken apart as text:
+   product/ProductManager.java:66:                String[] idArray = id != null ? id.split("/") : new String[] {"", ""};
+
+-- S-08 Dead code
+   classes never referenced from another file:
+      AdhesiveLabelPrinter
+   VendorManager variable used in StoreApplication: 1 time(s) (its creation only)
+   commented-out code lines: 62
+   TODO comments           : 12
+
+-- S-09 Swallowed exceptions
+   printStackTrace() calls: 16
+      category/CategoryManager.java            2
+      customer/member/MemberManager.java       2
+      discount/DiscountManager.java            2
+      product/ProductManager.java              2
+      storekeeper/StoreKeeperManager.java      1
+      transaction/TransactionManager.java      5
+      vendor/VendorManager.java                2
+
+-- S-10 Temporal coupling: objects that are only valid after a second call
+   requestedId / requestedCode fields and setId()/setCode() calls:
+   category/CategoryManager.java:44:                category.setId();
+   category/CategoryManager.java:75:        category.setId();
+   category/Category.java:19:    public String getRequestedId() { return requestedId; }
+   category/Category.java:23:    /*package*/ void setId() { id = requestedId; }
+   discount/DiscountManager.java:47:                discount.setCode();
+   discount/DiscountManager.java:86:        discount.setCode();
+   discount/Discount.java:32:    public String getRequestedCode() { return requestedCode; }
+   discount/Discount.java:69:    /*package*/ void setCode() { code = requestedCode; }
+   customer/member/Member.java:28:        return requestedId;
+   customer/member/Member.java:47:    /*package*/ void setId () { id = requestedId; }
+   customer/member/MemberManager.java:45:                member.setId();
+   customer/member/MemberManager.java:63:        member.setId();
+   'only allow before id is set' guards in Transaction: 6
+   TransactionManager.java:82:                //do not setId yet or it will lock addTransactionItem
+
+-- S-11 Inappropriate intimacy: GUI reads the manager's constants directly
+   transaction/Transaction.java:83:        return redeemPoint * TransactionManager.POINT_TO_DOLLAR;
+   gui/checkout/ConfirmPaymentDialog.java:94:        JLabel redeemLabel = new JLabel("Redeem (1 point = $"+ TransactionManager.POINT_TO_DOLLAR + "):");
+   gui/checkout/ConfirmPaymentDialog.java:158:            int maxPoint = (int) (transaction.getSubtotalAfterDiscount() / TransactionManager.POINT_TO_DOLLAR);
+   gui/checkout/ReceiptDialog.java:158:        JLabel redeemPointTextLabel = new JLabel("Redeemed (1 point = $"+ TransactionManager.POINT_TO_DOLLAR + "):");
+   gui/checkout/ReceiptDialog.java:175:        JLabel creditPointTextLabel = new JLabel("Credited ($" + TransactionManager.DOLLAR_TO_POINT + " = "
+   gui/checkout/ReceiptDialog.java:245:        String redeemPointLabel = "Redeemed (1 point = $" + TransactionManager.POINT_TO_DOLLAR + "):";
+   gui/checkout/ReceiptDialog.java:247:        String creditPointLabel = "Credited ($" + TransactionManager.DOLLAR_TO_POINT + " = 1 point):";
+
+-- S-12 Copy-paste error (ConfirmPaymentDialog.java:105-118)
+   105          gbc.insets = defaultInsets;
+   106          gbc.gridy++;
+   107          gbc.gridx--;
+   108          gbc.gridwidth = 1;
+   109          JLabel redeemValueLabel = new JLabel("Redeem Value: ");
+   110          redeemLabel.setVisible(member != null);
+   111          panel.add(redeemValueLabel, gbc);
+   112  
+   113          gbc.gridx++;
+   114          gbc.gridwidth = 3;
+   115          JTextArea redeemValueTA = new JTextArea(Util.formatDollar(getRedeemPointValue()));
+   116          redeemTA.setEditable(false);
+   117          redeemTA.setVisible(member != null);
+   118          panel.add(redeemValueTA, gbc);
+
+-- S-13 Global mutable state: one shared SimpleDateFormat
+   util/Util.java:9:    public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
+   util/Util.java:34:        try { return DATE_FORMAT.parse(string); }
+   util/Util.java:40:        return DATE_FORMAT.format(date);
+   gui/ReportPanel.java:80:        startDateField = new JFormattedTextField(Util.DATE_FORMAT);
+   gui/ReportPanel.java:89:        endDateField = new JFormattedTextField(Util.DATE_FORMAT);
+
+-- S-14 Error-hiding defaults: unreadable input silently becomes 0, -1 or null
+   parse...OrDefault call sites: 21
+      customer/member/MemberManager.java       1
+      discount/DiscountManager.java            3
+      gui/DiscountPanel.java                   3
+      gui/ProductPanel.java                    5
+      gui/checkout/ConfirmPaymentDialog.java   1
+      product/ProductManager.java              5
+      transaction/TransactionManager.java      3
+   the three parsers that swallow the error and return the default:
+      util/Util.java:25:        catch (NumberFormatException e) { return defaultValue; }
+      util/Util.java:30:        catch (NumberFormatException e) { return defaultValue; }
+      util/Util.java:35:        catch (ParseException e) { return defaultDate; }
+   rows dropped inside load() without any message: 8
+      category/CategoryManager.java:41: if (categoryMap.containsKey(requestedId)) return;
+      category/CategoryManager.java:42: if (requestedId.length() != 3) return;
+      customer/member/MemberManager.java:43: if (memberMap.containsKey(requestedId)) return;
+      discount/DiscountManager.java:45: if (discountMap.containsKey(requestedCode)) return;
+      product/ProductManager.java:62: if (productMap.containsKey(id)) return;
+      product/ProductManager.java:64: if (barcodeMap.containsKey(barcode)) return;
+      product/ProductManager.java:71: if (category == null) return;
+      vendor/VendorManager.java:44: if (category == null) return;

@@ -1884,6 +1884,8 @@ All 171 tests of the reengineered system pass: 44 written by Member A and 127 wr
 | `7fa2527` | Docs: Phase 5 data restructuring with migration evidence |
 | `72482d5` | Docs: refactoring log B1-B3 with before/after code and deviations |
 | `254efb2` | Docs: Member B report, live demo guide, index and risk register update |
+| `4ee8c0f` | Docs: record the commit of each refactoring in the log and report |
+| `aaaeaef` | Docs: how to capture the terminal screenshots |
 
 ### 6.2 How to run
 

@@ -1,0 +1,89 @@
+
+== 5. Each data smell: the legacy file, then the same data in the database
+
+-- DS-1 / DS-6  Transactions.dat -> sale + sale_line (member and date once; PUBLIC -> NULL)
+   file: 1,CLO/1,F42563743156,2,2013-09-28
+   file: 1,MUG/1,F42563743156,3,2013-09-28
+   file: 2,STA/1,PUBLIC,1,2013-09-29
+   file: 3,STA/2,R64565FG4,2,2013-09-30
+sqlite> select s.id, s.date, m.member_id as member, s.discount_code, s.amount_paid from sales_sale s left join members_member m on m.id = s.member_id order by s.id;
+id  date        member        discount_code  amount_paid
+--  ----------  ------------  -------------  -----------
+1   2013-09-28  F42563743156                            
+2   2013-09-29                                          
+3   2013-09-30  R64565FG4                               
+sqlite> select l.sale_id, p.code as product, l.quantity, l.unit_price from sales_saleline l join inventory_product p on p.id = l.product_id order by l.sale_id, l.id;
+sale_id  product  quantity  unit_price
+-------  -------  --------  ----------
+1        CLO/1    2         21.45     
+1        MUG/1    3         10.25     
+2        STA/1    1         5.75      
+3        STA/2    2         3.15      
+
+-- DS-3  product id prefix -> foreign key to category
+   file: CLO/1,Centenary Jumper,A really nice momento,315,21.45,1234,10,100
+   file: CLO/2,NUS T-shirt,A really cool t-shirt,400,12.5,1235,10,100
+   file: MUG/1,Centenary Mug,A really nice mug this time,525,10.25,9876,25,150
+sqlite> select p.code, p.category_id, c.name as category_name, p.quantity, p.price, p.barcode from inventory_product p join inventory_category c on c.code = p.category_id where p.code in ('CLO/1','CLO/2','MUG/1');
+code   category_id  category_name  quantity  price  barcode
+-----  -----------  -------------  --------  -----  -------
+CLO/1  CLO          Clothing       315       21.45  1234   
+CLO/2  CLO          Clothing       400       12.5   1235   
+MUG/1  MUG          Mugs           525       10.25  9876   
+
+-- DS-4  five identical vendor files -> 4 vendors + 20 links
+   files: 5 files, 20 lines, 4 distinct
+sqlite> select v.id, v.name, count(l.id) as categories_supplied from vendors_vendor v join vendors_vendorcategory l on l.vendor_id = v.id group by v.id order by v.id;
+id  name                       categories_supplied
+--  -------------------------  -------------------
+1   Nancy’s Gifts              5                  
+2   Office Sovenirs            5                  
+3   Pen’s and Such             5                  
+4   ArtWorks Stationary Store  5                  
+
+-- DS-5  ALWAYS / M / A / -1 -> NULL, named choice, boolean
+   file: MEMBER_FIRST,First purchase by member,ALWAYS,ALWAYS,20,M
+   file: MEMBER_SUBSEQ,Subsequent purchase by member,ALWAYS,ALWAYS,10,M
+   file: CENTENARY,Centenary Celebration in 2014,2014-01-01,365,15,A
+   file: PRESIDENT_BDAY,University President’s birthday,2014-02-01,7,20,A
+   file: ORIENTATION_DAY,Orientation Day,2014-02-02,3,50,A
+sqlite> select code, start_date, period_days, percent, applies_to from discounts_discount order by rowid;
+code             start_date  period_days  percent  applies_to
+---------------  ----------  -----------  -------  ----------
+MEMBER_FIRST                              20       MEMBER    
+MEMBER_SUBSEQ                             10       MEMBER    
+CENTENARY        2014-01-01  365          15       ALL       
+PRESIDENT_BDAY   2014-02-01  7            20       ALL       
+ORIENTATION_DAY  2014-02-02  3            50       ALL       
+   file: Yan Martel,F42563743156,150
+sqlite> select member_id, name, loyalty_points, has_purchased from members_member where member_id in ('F42563743156','R64565FG4');
+member_id     name        loyalty_points  has_purchased
+------------  ----------  --------------  -------------
+F42563743156  Yan Martel  150             1            
+R64565FG4     Ang Lee     0               1            
+(R64565FG4: has_purchased = 1 because of deviation D-B1, he appears in sale 3)
+
+-- DS-7  plain-text password -> salted hash
+   file: Stacy,<7 readable characters>
+   file: Johny,<8 readable characters>
+sqlite> select username, substr(password, 1, 34) || '...' as stored_password, length(password) as length from auth_user;
+username  stored_password                        length
+--------  -------------------------------------  ------
+Stacy     pbkdf2_sha256$1000000$dux17xPv939k...  89    
+Johny     pbkdf2_sha256$1000000$8nkEmwbI0FK6...  89    
+
+-- DS-8  constraints the database now enforces (each statement must fail)
+sqlite> update inventory_product set quantity = -1 where code = 'CLO/1';
+   -> Error: stepping, CHECK constraint failed: quantity (19)
+sqlite> update inventory_product set category_id = 'XXX' where code = 'CLO/1';
+   -> Error: stepping, FOREIGN KEY constraint failed (19)
+sqlite> update inventory_product set barcode = 1235 where code = 'CLO/1';
+   -> Error: stepping, UNIQUE constraint failed: inventory_product.barcode (19)
+sqlite> update discounts_discount set percent = 150 where code = 'CENTENARY';
+   -> Error: stepping, CHECK constraint failed: discount_percent_between_0_and_100 (19)
+sqlite> insert into sales_saleline (sale_id, product_id, quantity, unit_price) values (1, 1, 0, 1);
+   -> Error: stepping, CHECK constraint failed: sale_line_quantity_positive (19)
+sqlite> update sales_sale set member_id = 999 where id = 2;
+   -> Error: stepping, FOREIGN KEY constraint failed (19)
+sqlite> delete from inventory_category where code = 'CLO';
+   -> Error: stepping, FOREIGN KEY constraint failed (19)

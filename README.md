@@ -19,7 +19,7 @@ The result is a layered **Python + Django** application backed by a relational d
 | [`legacy-pos/`](legacy-pos/) | Original legacy system, **unmodified** baseline (source: `github.com/yangzai/unit1-ca`, commit `87bee5f`). Git tag `legacy-baseline`. |
 | [`reengineered/`](reengineered/) | Reengineered Django application *(in progress; see its [README](reengineered/README.md))* |
 | [`docs/`](docs/) | Technical report sources: inventory, legacy documentation, risk register, refactoring logs ([index](docs/README.md)) |
-| [`analysis/`](analysis/) | Executable evidence from analysing the legacy code (defect probes P1–P8) |
+| [`analysis/`](analysis/) | Executable evidence: inventory script, SonarQube scripts, defect probes P1–P8, reverse-engineering metrics and smell evidence, data-migration validation |
 | `presentation/` | Slides *(to be added)* |
 
 ## Running the legacy system (reference only)
@@ -49,7 +49,8 @@ cd reengineered
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py test        # 44 tests
+python manage.py test        # 171 tests
+python manage.py import_legacy ../legacy-pos/data-sample   # load the legacy data (prints the validation report)
 ```
 
 ## Team and work distribution
@@ -57,5 +58,5 @@ python manage.py test        # 44 tests
 | Member | Phases owned | Refactorings | Deliverables |
 |---|---|---|---|
 | Member A: Malik Nouman Ahmed | 1 Inventory Analysis, 2 Document Restructuring, legacy documentation, risk register | A1–A3 (domain model) | `docs/01`–`05`, `analysis/`, Django skeleton, `core/money.py`, `members/`, `inventory/` (Category) |
-| Member B | 3 Reverse Engineering, 5 Data Restructuring | B1–B3 (persistence) | *tbd* |
+| Member B: Suleman Ahmadzai | 3 Reverse Engineering, 5 Data Restructuring, data layer | B1–B3 (persistence) | `docs/06`–`08`, `analysis/reverse-engineering/`, `analysis/data-migration/`, models and migrations (`inventory` Product, `vendors/`, `discounts/`, `sales/`), `repositories.py`, `legacy_import/` |
 | Member C | 6 Forward Engineering, testing | C1–C3 (service/UI) | *tbd* |

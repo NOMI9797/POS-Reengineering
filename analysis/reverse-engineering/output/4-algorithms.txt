@@ -1,0 +1,118 @@
+
+== 4. Source of the three recovered algorithms (line-numbered)
+
+-- 4a Best discount: DiscountManager.getMaxDiscount (57-75) and Discount.isDiscountAvailable (56-66)
+    57      public Discount getMaxDiscount(Customer customer) {
+    58          Optional<Discount> discountOptional = discountList.stream()
+    59                  .filter(d -> {
+    60                      if (!d.isDiscountAvailable()) return false;
+    61                      if (!d.isMemberOnly()) return true;
+    62                      if (customer instanceof Member) {
+    63                          int loyaltyPoint = ((Member) customer).getLoyaltyPoint();
+    64                          String code = d.getCode().toUpperCase();
+    65                          if (code.equals("MEMBER_FIRST") && loyaltyPoint != -1)
+    66                              return false;
+    67                          if (code.equals("MEMBER_SUBSEQ") && loyaltyPoint == -1)
+    68                              return false;
+    69                          return true;
+    70                      }
+    71                      return false;
+    72                  }).max(Comparator.comparing(Discount::getPercent));
+    73  
+    74          return discountOptional.isPresent() ? discountOptional.get() : null;
+    75      }
+    56      public boolean isDiscountAvailable() {
+    57          if (start == null) return true;
+    58  
+    59          Date today = new Date();
+    60          if (start.after(today)) return false;
+    61  
+    62          if (period < 0) return true;
+    63  
+    64          Date end = Util.addDate(start, period);
+    65          return !end.before(today);
+    66      }
+
+-- 4b Completing a sale: TransactionManager.addTransaction (150-208)
+   150      public void addTransaction(Transaction transaction) {
+   151          Customer customer = transaction.getCustomer();
+   152  
+   153          int debitPoint = transaction.getRedeemPoint();
+   154          int debitPointDollarValue = debitPoint * POINT_TO_DOLLAR;
+   155  
+   156          if (debitPointDollarValue < 0) debitPointDollarValue = 0;
+   157          double subtotalAfterDiscount = transaction.getSubtotalAfterDiscount();
+   158  
+   159          //to prevent converting points to change
+   160          if (debitPointDollarValue > subtotalAfterDiscount) {
+   161              debitPoint = (int) (subtotalAfterDiscount / POINT_TO_DOLLAR);
+   162              transaction.setRedeemPoint(debitPoint);
+   163              debitPointDollarValue = debitPoint * POINT_TO_DOLLAR;
+   164          }
+   165  
+   166          //insufficient
+   167          if (transaction.getPayment() + debitPointDollarValue < subtotalAfterDiscount)
+   168              throw new IllegalArgumentException("Insufficient Amount");
+   169  
+   170          if (customer instanceof Member) {
+   171              String memberId = customer.getId();
+   172              //throws IllegalArgumentException
+   173              memberManager.debitLoyaltyPoint(memberId, debitPoint);
+   174  
+   175              //floor
+   176              int creditPoint = (int) (transaction.getSubtotal() / DOLLAR_TO_POINT);
+   177              //throws IllegalArgumentException
+   178              memberManager.creditLoyaltyPoint(memberId, creditPoint);
+   179              transaction.setCreditPoint(creditPoint);
+   180          }
+   181  
+   182          transaction.getTransactionItemList().forEach(i -> {
+   183              Product p = i.getProduct();
+   184              if (p == null) return;
+   185              try {
+   186                  productManager.deductQuantity(p.getId(), i.getQuantity());
+   187              } catch (IllegalArgumentException e) {
+   188                  //should not happen, but try to deduct the max amount possible
+   189                  try { productManager.deductQuantity(p.getId(), p.getQuantity()); }
+   190                  catch (IllegalArgumentException e2) { e2.printStackTrace(); }
+   191              }
+   192          });
+   193  
+   194          transaction.setId(++maxId);
+   195          transactionList.add(transaction);
+   196          transactionMap.put(transaction.getId(), transaction);
+   197  
+   198          int firstRowIndex = transactionItemList.size();
+   199          transactionItemList.addAll(transaction.getTransactionItemList());
+   200  
+   201          if (tableModel != null) {
+   202              int lastRowIndex = transactionItemList.size() - 1;
+   203              tableModel.fireTableRowsInserted(firstRowIndex, lastRowIndex);
+   204          }
+   205  
+   206          //TODO: consider append
+   207          store();
+   208      }
+
+-- 4c Product id generation: ProductManager.addProduct (88-108)
+    88      public void addProduct(Category category, Product product) {
+    89          if (category == null)
+    90              throw new IllegalArgumentException("Category is not valid");
+    91          if (product == null)
+    92              throw new IllegalArgumentException("Product is not valid");
+    93  
+    94          if (barcodeMap.containsKey(product.getBarcode()))
+    95              throw new IllegalArgumentException("Bar code: " + product.getBarcode() + " already existed in the system");
+    96  
+    97          String categoryId = category.getId();
+    98          if (categoryId == null)
+    99              throw new IllegalArgumentException("Category ID is empty. Please input again");
+   100  
+   101          int subId = maxSubIdMap.getOrDefault(categoryId, 0) + 1;
+   102          maxSubIdMap.put(categoryId, subId);
+   103          String id = categoryId + '/' + subId;
+   104  
+   105          addProduct(category, product, id);
+   106  
+   107          store();
+   108      }

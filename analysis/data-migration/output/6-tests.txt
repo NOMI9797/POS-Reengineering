@@ -1,0 +1,21 @@
+
+== 6. Automated tests of the data layer
+$ python manage.py test
+...........................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 171 tests in 4.882s
+
+OK
+Found 171 test(s).
+System check identified no issues (0 silenced).
+
+tests per area:
+   inventory.tests.test_product_model                13
+   inventory.tests.test_repositories                 16
+   members.tests.test_member_repository               6
+   discounts                                          8
+   vendors                                            4
+   sales                                             14
+   legacy_import.tests.test_mappers                  24
+   legacy_import.tests.test_import_sample            24
+   legacy_import.tests.test_import_rejections        18

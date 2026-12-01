@@ -66,7 +66,6 @@
    VendorsMUG.dat     rows=4   first field of line 1=Nancy’s Gifts        quote characters=0 final newline=no
    VendorsSNA.dat     rows=4   first field of line 1=Nancy’s Gifts        quote characters=0 final newline=no
    VendorsSTA.dat     rows=4   first field of line 1=Nancy’s Gifts        quote characters=0 final newline=no
-   number formats used for the price column: 21.45 12.5 5.5 2.5 10.25 9.5 2 1 5.75 3.15 
 
 -- DS-9 Spelling errors in master data
    Stationary: 11 occurrence(s) in Category.dat VendorsCLO.dat VendorsDIA.dat VendorsMUG.dat VendorsSNA.dat VendorsSTA.dat 
@@ -80,6 +79,10 @@
 -- DS-11 Contradiction between files: 'never purchased' member who has a sale
    Members.dat     : Ang Lee,R64565FG4,-1
    Transactions.dat: 3,STA/2,R64565FG4,2,2013-09-30
+
+-- DS-12 Mixed number formats in one column
+   price column of Products.dat  : 21.45 12.5 5.5 2.5 10.25 9.5 2 1 5.75 3.15 
+   percent column of Discounts.dat: 20 10 15 20 50 
 
 -- Referential check: do the sale lines point at existing rows?
    product ids not found in Products.dat: 0

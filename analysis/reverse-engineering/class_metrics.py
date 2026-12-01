@@ -66,7 +66,9 @@ for line in listing.splitlines():
 fan_out = defaultdict(set)
 fan_in = defaultdict(set)
 gui_toolkit = set()
-deps = subprocess.run(["jdeps", "-verbose:class", str(CLASSES)], capture_output=True, text=True).stdout
+# -filter:none: by default jdeps hides dependencies between classes of the same package
+deps = subprocess.run(["jdeps", "-verbose:class", "-filter:none", str(CLASSES)],
+                      capture_output=True, text=True).stdout
 for line in deps.splitlines():
     edge = re.match(r"^\s+(\S+)\s+-> (\S+)", line)
     if not edge:

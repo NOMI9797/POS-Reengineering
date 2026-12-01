@@ -12,7 +12,7 @@
 # Usage (from the repository root):
 #   ./analysis/reverse-engineering/reverse-engineering.sh        all sections
 #   ./analysis/reverse-engineering/reverse-engineering.sh 3      only section 3
-# Sections: 1 class metrics   2 SonarQube issues   3 code smell evidence
+# Sections: 1 class metrics   2 SonarQube issues   3 code smell evidence (S-01..S-14)
 #           4 algorithm source   5 data smell evidence   6 defect probes
 # Output: printed, and saved to analysis/reverse-engineering/output/
 set -uo pipefail
@@ -228,7 +228,6 @@ if wanted 5; then {
       "$(grep -c . "$f")" "$(head -1 "$f" | cut -d, -f1)" "$(grep -o '"' "$f" | count)" \
       "$([ "$(tail -c1 "$f" | xxd -p)" = "0a" ] && echo yes || echo no)"
   done
-  echo "   number formats used for the price column: $(cut -d, -f5 Products.dat | tr '\n' ' ')"
 
   smell "DS-9 Spelling errors in master data"
   for word in Stationary Sovenirs momento; do
@@ -244,6 +243,10 @@ if wanted 5; then {
     echo "   Members.dat     : $(grep ",$id," Members.dat)"
     echo "   Transactions.dat: $(grep ",$id," Transactions.dat || echo '(no sale)')"
   done
+
+  smell "DS-12 Mixed number formats in one column"
+  echo "   price column of Products.dat  : $(cut -d, -f5 Products.dat | tr '\n' ' ')"
+  echo "   percent column of Discounts.dat: $(cut -d, -f5 Discounts.dat | tr '\n' ' ')"
 
   smell "Referential check: do the sale lines point at existing rows?"
   echo "   product ids not found in Products.dat: $(cut -d, -f2 Transactions.dat | sort -u | grep -vxFf <(cut -d, -f1 Products.dat) | count)"

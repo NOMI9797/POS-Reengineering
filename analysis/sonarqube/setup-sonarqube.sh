@@ -79,7 +79,10 @@ print(p[0]["key"] if p else "")')
 if [ -z "$KEY" ]; then
   BASE=$(curl -s -u "$AUTH" "$H/api/qualityprofiles/search?language=java" | python3 -c '
 import sys, json
-print([x for x in json.load(sys.stdin)["profiles"] if x.get("isBuiltIn") and x["name"] == "Sonar way"][0]["key"])')
+# the built-in base profile is "Sonar way" on older servers and "Sonar way core" on newer ones
+builtin = [x for x in json.load(sys.stdin)["profiles"] if x.get("isBuiltIn")]
+named = [x for x in builtin if x["name"] in ("Sonar way", "Sonar way core")]
+print((named or [x for x in builtin if x.get("isDefault")] or builtin)[0]["key"])')
   KEY=$(curl -s -u "$AUTH" -X POST "$H/api/qualityprofiles/copy" --data-urlencode "fromKey=$BASE" \
         --data-urlencode "toName=POS Inventory" | python3 -c 'import sys, json; print(json.load(sys.stdin)["key"])')
 fi

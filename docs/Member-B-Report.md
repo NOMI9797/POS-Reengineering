@@ -67,6 +67,8 @@ The raw output of each script section is saved in the repository next to the scr
 ./analysis/reverse-engineering/reverse-engineering.sh 3         # or one section only
 ```
 
+![Terminal: run-sonar-scan.sh compiles the legacy code and sends it to SonarQube (ANALYSIS SUCCESSFUL).](screenshots/member-b/b01-sonar-scan.png)
+
 | Section of the script | Content | Saved in `analysis/reverse-engineering/output/` |
 |---|---|---|
 | 1 | Metrics per class (SonarQube + javap + jdeps) | `1-class-metrics.txt`, `class-metrics.csv` |
@@ -164,6 +166,8 @@ Source: `analysis/reverse-engineering/output/class-metrics.csv`.
 | MemberPanelListener | GUI | 11 | 5 | 1 | 1 | 0 | 0 | 1 | 2 | no | 0 | **1**: callback interface |
 | Customer | business | 8 | 4 | 1 | 1 | 0 | 0 | 0 | 10 | no | 0 | **1**: interface with `getId()` |
 | **Total (40)** | | **3,901** | **2,848** | **219** | **255** | **541** | **351** | | | | **100** | |
+
+![Terminal: section 1 of the script. The table above is this output plus the responsibilities column. The lower part lists the six business classes that need the GUI toolkit and the five highest classes per measure.](screenshots/member-b/b02-class-metrics.png)
 
 ![SonarQube, Measures → Complexity → Cyclomatic complexity, shown per file.](screenshots/member-b-sonar/sonar-b02-complexity-by-file.png)
 
@@ -447,6 +451,10 @@ Smells S-01 to S-13 keep the numbers given by Member A in docs/05 §2.1. **S-14 
 | S-14 | Error-hiding defaults (**new**) | `Util.parse…OrDefault`, `load()` | 21 call sites; 8 silent `return` lines (grep) | B3 |
 
 ![SonarQube, Issues, grouped by rule: the counts used in the "Evidence" column.](screenshots/member-b-sonar/sonar-b05-issues-by-rule.png)
+
+![Terminal: section 2 of the script. The same counts with the rule keys, the classes they are in, the long and complex methods, and the duplicated blocks.](screenshots/member-b/b03-sonar-issues.png)
+
+![Terminal: section 3 of the script, first part (S-01 to S-05). The full output for S-01 to S-14 is in output/3-code-smells.txt.](screenshots/member-b/b04-code-smells.png)
 
 **3.5.2 S-01 Large class with mixed responsibilities**
 
@@ -760,6 +768,8 @@ Smells DS-1 to DS-10 keep the numbers of docs/05 §2.3. **DS-11 and DS-12 are ne
    Transactions.dat: 3,STA/2,R64565FG4,2,2013-09-30
 ```
 
+![Terminal: section 5 of the script, first part (DS-1 to DS-8). The full output is in output/5-data-smells.txt.](screenshots/member-b/b05-data-smells.png)
+
 **What is consistent.** The same script checks the links that do hold in the sample data: all 10 product prefixes are categories, all product ids on sale lines exist in `Products.dat`, and all member ids on sale lines exist in `Members.dat` (0 missing in each check). It also records the control totals that Phase 5 uses to prove the migration: 10 products, 3,912 units in stock, stock value 30,244.00; 11 members, 20,698 loyalty points.
 
 **Note on DS-11 for Member C.** Probe P7 shows that the legacy program gives `R64565FG4` the discount `MEMBER_FIRST`, because it only looks at the `-1`. After deviation D-B1 this member counts as a returning customer. The regression case for `R64565FG4` in docs/05 §3.2 has to follow the decision recorded in docs/07.
@@ -786,6 +796,8 @@ P4 stored: MUG/3,Mug, Large,Big,10,5.0,777,2,5
 P4 reloaded name='Mug' desc='Large' qty=0 price=10.0
 P5 java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
 ```
+
+![[landscape] Terminal: section 6 of the script. All eight probes reproduce on 1 Dec 2026.](screenshots/member-b/b06-defect-probes.png)
 
 **Found by code reading in this phase (not executed)**
 
@@ -987,6 +999,10 @@ CREATE TABLE IF NOT EXISTS "inventory_product" (
     CONSTRAINT "product_price_not_negative" CHECK ("price" >= '0')
 );
 ```
+
+![Terminal: the Django migrations create the schema on an empty database](screenshots/member-b/b07-create-schema.png)
+
+![Terminal: the schema of the new tables as the sqlite3 shell prints it](screenshots/member-b/b09-schema.png)
 
 **5.3.4 Rules the database now enforces**
 
@@ -1221,6 +1237,8 @@ Legacy import from ../legacy-pos/data-sample
    foreign-key check                       : OK
 ```
 
+![Terminal: import_legacy on the legacy sample data with its validation report](screenshots/member-b/b08-import-report.png)
+
 The key property is in part 1: for every file, **read = imported + rejected**. A row cannot disappear without a trace.
 
 **5.7.2 Independent check with other tools**
@@ -1256,6 +1274,8 @@ integrity_check
 ---------------
 ok
 ```
+
+![Terminal: row counts and control totals, legacy files against the database](screenshots/member-b/b10-independent-checks.png)
 
 Row counts show that no row was lost. Control totals show that the **values** inside the rows did not change: if one quantity or price had been read wrongly, the stock value would differ.
 
@@ -1303,9 +1323,13 @@ The passwords:
 
 username  stored_password                        length
 --------  -------------------------------------  ------
-Stacy     pbkdf2_sha256$1000000$dux17xPv939k...  89
-Johny     pbkdf2_sha256$1000000$8nkEmwbI0FK6...  89
+Stacy     pbkdf2_sha256$1000000$hcrfbdKj1k9X...  89
+Johny     pbkdf2_sha256$1000000$IZnTtZLm3T6H...  89
 ```
+
+The characters after the last `$` are the salt. It is random, so it is different every time the migration runs; the browser screenshot in §5.7.4 comes from an earlier run and shows another salt for the same user.
+
+![Terminal: legacy file rows and the same data in the new tables](screenshots/member-b/b11-before-after.png)
 
 **5.7.4 The migrated tables in the browser**
 
@@ -1342,6 +1366,8 @@ All tests run with `python manage.py test` (171 in total: 44 by Member A, 127 by
 | `legacy_import/tests/test_mappers.py` | 24 | Every legacy column goes to the right field; **P4 fixed** |
 | `legacy_import/tests/test_import_sample.py` | 24 | The counts and values above; D-B1; hashed passwords; curly apostrophes |
 | `legacy_import/tests/test_import_rejections.py` | 18 | **P5 fixed**: bad rows rejected and reported; all-or-nothing; strict mode |
+
+![Terminal: the 171 automated tests pass; tests per area of the data layer](screenshots/member-b/b12-tests.png)
 
 The four tests the team guide asks for:
 
@@ -1886,6 +1912,9 @@ All 171 tests of the reengineered system pass: 44 written by Member A and 127 wr
 | `254efb2` | Docs: Member B report, live demo guide, index and risk register update |
 | `4ee8c0f` | Docs: record the commit of each refactoring in the log and report |
 | `aaaeaef` | Docs: how to capture the terminal screenshots |
+| `54f89b9` | Docs: refresh the commit list in the Member B report |
+| `9ae7425` | Merge pull request #1 from NOMI9797/b/data-layer |
+| `59c28ce` | Docs: add terminal screenshots of the Phase 3 and Phase 5 tool runs |
 
 ### 6.2 How to run
 

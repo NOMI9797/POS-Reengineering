@@ -16,6 +16,11 @@ from reports.services import report_data
 from sales.services import CheckoutService
 
 
+def _message(exc):
+    """Show the text of a validation error, not its list form ("['...']")."""
+    return "; ".join(exc.messages) if isinstance(exc, ValidationError) else str(exc)
+
+
 def _run_form(request, operation, template, context=None):
     if request.method == "POST":
         try:
@@ -23,7 +28,7 @@ def _run_form(request, operation, template, context=None):
             messages.success(request, "Saved successfully")
             return redirect(request.path)
         except (ValidationError, ValueError, InvalidOperation) as exc:
-            messages.error(request, str(exc))
+            messages.error(request, _message(exc))
     return render(request, template, context or {})
 
 
@@ -60,7 +65,7 @@ def understock(request):
             generate_purchase_order(request.POST.getlist("product"))
             messages.success(request, "Purchase order received; stock updated.")
         except ValidationError as exc:
-            messages.error(request, str(exc))
+            messages.error(request, _message(exc))
         return redirect("understock")
     return render(request, "core/understock.html", {"products": understock_products()})
 
@@ -108,7 +113,7 @@ def checkout(request):
                  "understock": [p.code for p in result["understock"]]}
             return redirect("receipt", sale_id=result["sale"].pk)
         except (ValidationError, ValueError, InvalidOperation) as exc:
-            messages.error(request, str(exc))
+            messages.error(request, _message(exc))
     return render(request, "core/checkout.html")
 
 

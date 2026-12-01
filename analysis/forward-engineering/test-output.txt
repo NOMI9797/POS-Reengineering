@@ -1,0 +1,16 @@
+$ python manage.py check
+System check identified no issues (0 silenced).
+
+$ python manage.py test
+Creating test database for alias 'default'...
+.............................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 189 tests in 4.840s
+
+OK
+Destroying test database for alias 'default'...
+Found 189 test(s).
+System check identified no issues (0 silenced).
+
+Python 3.12.13
+Django 5.2.19

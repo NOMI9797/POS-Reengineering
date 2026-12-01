@@ -17,7 +17,7 @@ The result is a layered **Python + Django** application backed by a relational d
 | Folder | Contents |
 |---|---|
 | [`legacy-pos/`](legacy-pos/) | Original legacy system, **unmodified** baseline (source: `github.com/yangzai/unit1-ca`, commit `87bee5f`). Git tag `legacy-baseline`. |
-| [`reengineered/`](reengineered/) | Reengineered Django application *(in progress; see its [README](reengineered/README.md))* |
+| [`reengineered/`](reengineered/) | Reengineered Django application (see its [README](reengineered/README.md)) |
 | [`docs/`](docs/) | Technical report sources: inventory, legacy documentation, risk register, refactoring logs ([index](docs/README.md)) |
 | [`analysis/`](analysis/) | Executable evidence: inventory script, SonarQube scripts, defect probes P1–P8, reverse-engineering metrics and smell evidence, data-migration validation |
 | `presentation/` | Slides *(to be added)* |
@@ -49,7 +49,7 @@ cd reengineered
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py test        # 171 tests
+python manage.py test        # 189 tests
 python manage.py import_legacy ../legacy-pos/data-sample   # load the legacy data (prints the validation report)
 ```
 
@@ -59,4 +59,4 @@ python manage.py import_legacy ../legacy-pos/data-sample   # load the legacy dat
 |---|---|---|---|
 | Member A: Malik Nouman Ahmed | 1 Inventory Analysis, 2 Document Restructuring, legacy documentation, risk register | A1–A3 (domain model) | `docs/01`–`05`, `analysis/`, Django skeleton, `core/money.py`, `members/`, `inventory/` (Category) |
 | Member B: Suleman Ahmadzai | 3 Reverse Engineering, 5 Data Restructuring, data layer | B1–B3 (persistence) | `docs/06`–`08`, `analysis/reverse-engineering/`, `analysis/data-migration/`, models and migrations (`inventory` Product, `vendors/`, `discounts/`, `sales/`), `repositories.py`, `legacy_import/` |
-| Member C | 6 Forward Engineering, testing | C1–C3 (service/UI) | *tbd* |
+| Member C: Muhammad Hanzala Usman | 6 Forward Engineering, testing | C1–C3 (service/UI) | `docs/09`, services in `discounts/`, `inventory/`, `sales/` and `reports/`, `discounts/rules.py`, `sales/loyalty.py`, `sales/signals.py`, `pos/views.py`, templates in `core/templates/core/`, regression tests, `docs/screenshots/member-c/` |

@@ -71,7 +71,7 @@ The source-level count for this design is six legacy manager/business classes wi
 
 ## C1 — Separate presentation from business classes
 
-**Finding:** S-05, S-12, L-12 and P2. Legacy manager and transaction code generated table models and fired Swing table callbacks, coupling business state to open windows. The new URL/view/template layer handles display, app services handle rules, and a Django signal observes completed sales. Business modules do not import Swing or templates. This is the Move Method / MVC separation refactoring. Validation: service modules and repository tests; full test run is pending because this environment has no Django installation.
+**Finding:** S-05, S-12, L-12 and P2. Legacy manager and transaction code generated table models and fired Swing table callbacks, coupling business state to open windows. The new URL/view/template layer handles display, app services handle rules, and a Django signal observes completed sales. Business modules do not import Swing or templates. This is the Move Method / MVC separation refactoring. Validation: the service and repository tests, and the full suite of 189 tests, all pass.
 
 ## C2 — Extract a single checkout service
 
@@ -83,4 +83,30 @@ The source-level count for this design is six legacy manager/business classes wi
 
 ## Test plan and result
 
-Tests map the service rules to concrete examples in `sales/tests/test_checkout_service.py` and inventory/discount service tests; the existing repository/model suite covers persistence invariants and B's import tests cover migrated sample data. The sample case above is asserted exactly. Verification: `python manage.py check` reported no issues and `python manage.py test` ran **189 tests, OK**. The test process used a writable workspace temporary directory because the sandbox blocks test fixtures under the system temp directory.
+Tests map the service rules to concrete examples in `sales/tests/test_checkout_service.py` and inventory/discount service tests; the existing repository/model suite covers persistence invariants and B's import tests cover migrated sample data. The sample case above is asserted exactly. Verification: `python manage.py check` reported no issues and `python manage.py test` ran **189 tests, OK**. The supported Python versions are 3.12 and 3.13 (`reengineered/README.md`); the run saved in `analysis/forward-engineering/test-output.txt` used Python 3.12.13 and Django 5.2.19.
+
+## Application screenshots
+
+The pages below were captured from the running application (`python manage.py runserver`) on a database filled by `python manage.py import_legacy ../legacy-pos/data-sample`, logged in as the migrated storekeeper `Stacy`.
+
+![Storekeeper login page (Django authentication)](screenshots/member-c/ui-01-login.png)
+
+![Checkout: member F42563743156 buys 2 x CLO/1 and 3 x MUG/1](screenshots/member-c/ui-02-checkout.png)
+
+![Receipt of that sale: subtotal $73.65, discount $7.37, total $66.28, 7 points earned](screenshots/member-c/ui-03-receipt.png)
+
+![Receipt of a sale that brings a product down to its threshold: the low-stock alert from the sale_completed observer](screenshots/member-c/ui-03b-receipt-low-stock-alert.png)
+
+![Categories: BKS added; a second CLO is refused with the legacy message](screenshots/member-c/ui-04-add-category.png)
+
+![Members: new member A0001 saved](screenshots/member-c/ui-05-add-member.png)
+
+![Products: a new product in category MUG receives the id MUG/3](screenshots/member-c/ui-06-add-product.png)
+
+![Discounts: DEMO_DAY saved (code stored in upper case)](screenshots/member-c/ui-07-add-discount.png)
+
+![Low stock and purchase order: products at their threshold after the sales](screenshots/member-c/ui-08-understock.png)
+
+![Reports: transactions, inventory and members](screenshots/member-c/ui-09-reports.png)
+
+The sample sale gives the values of the regression case: subtotal $73.65, 10 % discount $7.37, total $66.28 and 7 points earned. Payment was $70.00, so the change is $3.72.

@@ -1,0 +1,68 @@
+erDiagram
+    inventory_category {
+        varchar code PK
+        varchar name
+    }
+    inventory_product {
+        bigint id PK
+        varchar code UK
+        varchar category_id FK
+        varchar name
+        varchar description
+        integer quantity
+        decimal price
+        bigint barcode UK
+        integer threshold
+        integer order_quantity
+    }
+    vendors_vendor {
+        bigint id PK
+        varchar name UK
+        varchar description
+    }
+    vendors_vendorcategory {
+        bigint id PK
+        bigint vendor_id FK
+        varchar category_id FK
+        integer position
+    }
+    members_member {
+        bigint id PK
+        varchar member_id UK
+        varchar name
+        integer loyalty_points
+        boolean has_purchased
+    }
+    discounts_discount {
+        varchar code PK
+        varchar description
+        date start_date "NULL allowed"
+        integer period_days "NULL allowed"
+        decimal percent
+        varchar applies_to
+    }
+    sales_sale {
+        bigint id PK
+        date date
+        bigint member_id FK "NULL allowed"
+        varchar discount_code FK "NULL allowed"
+        decimal discount_percent "NULL allowed"
+        decimal discount_amount "NULL allowed"
+        integer points_redeemed "NULL allowed"
+        integer points_earned "NULL allowed"
+        decimal amount_paid "NULL allowed"
+    }
+    sales_saleline {
+        bigint id PK
+        bigint sale_id FK
+        bigint product_id FK
+        integer quantity
+        decimal unit_price
+    }
+    inventory_category ||--o{ inventory_product : "category_id"
+    vendors_vendor ||--o{ vendors_vendorcategory : "vendor_id"
+    inventory_category ||--o{ vendors_vendorcategory : "category_id"
+    members_member |o--o{ sales_sale : "member_id"
+    discounts_discount |o--o{ sales_sale : "discount_code"
+    sales_sale ||--o{ sales_saleline : "sale_id"
+    inventory_product ||--o{ sales_saleline : "product_id"

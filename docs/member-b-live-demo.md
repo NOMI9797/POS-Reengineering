@@ -187,6 +187,8 @@ Explain: "A new question about products goes in the repository. No service and n
 
 ## Part 4 – Terminal screenshots to capture (proof for the report)
 
+**Status:** b01 to b12 were captured on 1 Dec 2026 and are used in `06-reverse-engineering.md` and `07-data-restructuring.md`. They are cropped to the terminal area. The second "b" shots in the table are optional. Use this part again if a screenshot has to be retaken.
+
 Run each command in your own Terminal (text enlarged), take the screenshot, and save it under `docs/screenshots/member-b/` with the name shown. SonarQube and database screenshots are already in `docs/screenshots/member-b-sonar/` and `member-b-db/`.
 
 How to capture on a Mac, from the repository root. Paste this helper once into the Terminal window:

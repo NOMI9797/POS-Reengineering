@@ -20,7 +20,8 @@ The result is a layered **Python + Django** application backed by a relational d
 | [`reengineered/`](reengineered/) | Reengineered Django application (see its [README](reengineered/README.md)) |
 | [`docs/`](docs/) | Technical report sources: inventory, legacy documentation, risk register, refactoring logs ([index](docs/README.md)) |
 | [`analysis/`](analysis/) | Executable evidence: inventory script, SonarQube scripts, defect probes P1–P8, reverse-engineering metrics and smell evidence, data-migration validation |
-| `presentation/` | Slides *(to be added)* |
+| [`report/`](report/) | Final technical report covering all six phases (Word and PDF) |
+| [`presentation/`](presentation/) | Slides for the 10-minute presentation |
 
 ## Running the legacy system (reference only)
 

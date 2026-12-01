@@ -42,6 +42,11 @@ INSTALLED_APPS = [
     'core',
     'members',
     'inventory',
+    'vendors',
+    'discounts',
+    'sales',
+    'accounts',
+    'legacy_import',
 ]
 
 MIDDLEWARE = [

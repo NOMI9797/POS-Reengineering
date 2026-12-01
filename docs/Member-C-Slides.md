@@ -13,5 +13,4 @@
 
 ## Slide 3 — Verification and demo
 - Demo login, submit a checkout, show receipt and low-stock alert.
-- 189 regression tests cover business rules and legacy sample data (all pass).
-- Current workspace lacks Django, so run `pip install -r requirements.txt` and `python manage.py test` on the presentation machine; report the resulting count.
+- 189 regression tests cover business rules and legacy sample data (all pass)`python manage.py check` reported no issues; `python manage.py test` ran 189 tests successfullycount.

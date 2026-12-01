@@ -1,0 +1,58 @@
+
+== 2. SonarQube issues by rule (project legacy-pos, profile 'POS Inventory')
+SonarQube issues in legacy-pos: 109
+by type    : CODE_SMELL 92, VULNERABILITY 16, BUG 1
+by severity: MINOR 49, MAJOR 36, INFO 13, CRITICAL 10, BLOCKER 1
+
+Rule         Count  Name / where
+java:S1659      25  Multiple variables should not be declared on the same line
+                    ProductPanel 3, DiscountPanel 2, ReportPanel 2, CheckoutPanel 2, Product 2, ProductManager 2, StoreApplication 1, Category 1
+java:S1166      18  Exception handlers should preserve the original exceptions
+                    TransactionManager 6, CategoryManager 2, MemberManager 2, DiscountManager 2, ProductManager 2, VendorManager 2, ProductPanel 1, StoreKeeperManager 1
+java:S4507      16  Debugging features should not be enabled in production
+                    TransactionManager 5, CategoryManager 2, MemberManager 2, DiscountManager 2, ProductManager 2, VendorManager 2, StoreKeeperManager 1
+java:S1135      13  Track uses of "TODO" tags
+                    Member 2, MemberManager 2, DiscountManager 2, CategoryPanel 1, DiscountPanel 1, InventoryPanel 1, ReportPanel 1, TransactionItem 1
+java:S1186       7  Methods should not be empty
+                    CategoryTest 1, DiscountTest 1, MemberTest 1, ProductTest 1, StoreKeeperManagerTest 1, StoreKeeperTest 1, TransactionItemTest 1
+java:S125        6  Sections of code should not be commented out
+                    CategoryManager 1, PublicCustomer 1, Member 1, DiscountPanel 1, InventoryPanel 1, Printer 1
+java:S1128       6  Unnecessary imports should be removed
+                    ProductPanel 3, CheckoutPanel 2, ProductPanelListener 1
+java:S138        4  Methods should not have too many lines
+                    DiscountPanel 1, ProductPanel 1, ConfirmPaymentDialog 1, ReceiptDialog 1
+java:S1200       2  Classes should not be coupled to too many other classes
+                    StoreApplication 1, CheckoutPanel 1
+java:S106        2  Standard outputs should not be used directly to log anything
+                    CheckoutPanel 1, Printer 1
+java:S3776       2  Cognitive Complexity of methods should not be too high
+                    ConfirmPaymentDialog 1, Transaction 1
+java:S1854       1  Unused assignments should be removed
+                    StoreApplication 1
+java:S1481       1  Unused local variables should be removed
+                    StoreApplication 1
+java:S2209       1  "static" members should be accessed statically
+                    InventoryPanel 1
+java:S1450       1  Private fields only used as local variables in methods should become local variables
+                    CheckoutPanel 1
+java:S1192       1  String literals should not be duplicated
+                    CheckoutPanel 1
+java:S1068       1  Unused "private" fields should be removed
+                    Printer 1
+java:S2885       1  Non-thread-safe fields should not be static
+                    Util 1
+java:S2699       1  Tests should include assertions
+                    StoreKeeperManagerTest 1
+
+Methods flagged as too long (S138) or too complex (S3776):
+   java:S138  DiscountPanel.java:99  This method has 96 lines, which is greater than the 75 lines authorized. Split it into smaller methods.
+   java:S138  ProductPanel.java:75  This method has 87 lines, which is greater than the 75 lines authorized. Split it into smaller methods.
+   java:S138  ConfirmPaymentDialog.java:41  This method has 165 lines, which is greater than the 75 lines authorized. Split it into smaller methods.
+   java:S138  ReceiptDialog.java:81  This method has 124 lines, which is greater than the 75 lines authorized. Split it into smaller methods.
+   java:S3776  ConfirmPaymentDialog.java:41  Refactor this method to reduce its Cognitive Complexity from 36 to the 15 allowed.
+   java:S3776  Transaction.java:138  Refactor this method to reduce its Cognitive Complexity from 17 to the 15 allowed.
+
+Duplicated blocks reported by SonarQube:
+   CategoryManager.java:83-96  ==  ProductManager.java:171-182
+   ProductManager.java:190-199  ==  ProductManager.java:221-230
+   Transaction.java:95-112  ==  TransactionManager.java:113-130

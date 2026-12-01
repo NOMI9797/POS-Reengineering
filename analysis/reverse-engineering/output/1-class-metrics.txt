@@ -1,0 +1,64 @@
+
+== 1. Metrics per class (SonarQube + javap + jdeps)
+Class                  Layer     Lines  Code Meth +anon Anon Cyclo Cogn Out  In GUI kit  Dup Issues
+ConfirmPaymentDialog   GUI         287   231   13    13    0    48   49   6   0 yes        0      2
+ProductManager         business    247   190   11    19    2    64   39   3   2 yes       32      6
+Transaction            business    237   165   25    29    1    58   33   4   5 yes       18      1
+DiscountManager        business    155   124    7    11    1    34   33   3   1 yes        0      7
+ReceiptDialog          GUI         281   237    5     5    0    37   32   9   0 yes        0      1
+TransactionManager     business    221   166    5     9    1    30   31   7   3 yes       18     13
+CheckoutPanel          GUI         271   203    9    10    1    27   24   8   1 yes        0      8
+MemberManager          business    164   120    9    13    1    31   19   1   2 yes        0      7
+CategoryManager        business    129    97    7    11    1    22   14   1   3 yes       14      6
+VendorManager          business     77    61    3     3    0     8    9   3   1 no         0      4
+DiscountPanel          GUI         232   168    5     6    1    12    7   2   1 yes        0      5
+ProductPanel           GUI         207   155    6     6    0    11    7   2   1 yes        0      8
+Member                 business    108    49   10    10    0    15    7   1   8 no         0      4
+Discount               business     71    48   11    11    0    18    7   1   7 no         0      1
+ReportPanel            GUI         179   139    9    10    1    15    6   1   1 yes        0      3
+InventoryPanel         GUI          79    60    3     3    0     7    5   0   1 yes        0      3
+Util                   business     51    41    8     8    0    10    5   0  16 no         0      1
+Product                business     75    51   16    16    0    20    4   1   8 no         0      2
+CategoryPanel          GUI          97    78    3     3    0     6    3   1   1 yes        0      1
+MemberPanel            GUI         104    77    3     3    0     6    3   1   1 yes        0      0
+TransactionItem        business     51    33    7     7    0    10    3   4   2 no         0      1
+LoginPanel             GUI         114    78    5     5    0     6    2   0   1 yes        0      1
+StoreKeeperManager     business     57    32    3     3    0     5    2   1   1 no         0      3
+Category               business     31    21    6     6    0     8    2   0   7 no         0      1
+Vendor                 business     29    17    5     5    0     7    2   1   0 no         0      1
+StoreKeeper            business     28    10    3     3    0     5    2   0   0 no         0      1
+StoreApplication       start-up    115    95    1     6    3     8    1  29   0 yes        0      4
+FeaturePanel           GUI          25    15    4     4    0     4    0   0   2 yes        0      0
+MainFrame              GUI          21    13    2     2    0     2    0   0   1 yes        0      0
+PublicCustomer         business     41    13    3     3    0     3    0   0   2 no         0      1
+Printer                business     21    12    3     3    0     2    0   0   0 no         0      3
+AdhesiveLabelPrinter   business     12     7    1     1    0     1    0   0   0 no         0      0
+ReceiptPrinter         business     12     7    1     1    0     1    0   0   1 no         0      0
+ProductPanelListener   GUI          13     6    1     1    0     0    0   1   1 no         0      1
+CategoryPanelListener  GUI          11     5    1     1    0     0    0   1   1 no         0      0
+CheckoutPanelListener  GUI          11     5    1     1    0     0    0   1   1 no         0      0
+DiscountPanelListener  GUI           8     5    1     1    0     0    0   1   1 no         0      0
+InventoryPanelListener GUI          10     5    1     1    0     0    0   0   1 no         0      0
+MemberPanelListener    GUI          11     5    1     1    0     0    0   1   1 no         0      0
+Customer               business      8     4    1     1    0     0    0   0   9 no         0      0
+TOTAL (40 classes)                3901  2848  219   255   13   541  351                   82    100
+
+Business-layer classes that depend on the GUI toolkit (layer violation):
+   product.ProductManager  (2 anonymous table model(s))
+   transaction.Transaction  (1 anonymous table model(s))
+   discount.DiscountManager  (1 anonymous table model(s))
+   transaction.TransactionManager  (1 anonymous table model(s))
+   customer.member.MemberManager  (1 anonymous table model(s))
+   category.CategoryManager  (1 anonymous table model(s))
+
+Five highest per measure:
+   cognitive complexity  : ConfirmPaymentDialog 49, ProductManager 39, Transaction 33, DiscountManager 33, ReceiptDialog 32
+   cyclomatic complexity : ProductManager 64, Transaction 58, ConfirmPaymentDialog 48, ReceiptDialog 37, DiscountManager 34
+   code lines            : ReceiptDialog 237, ConfirmPaymentDialog 231, CheckoutPanel 203, ProductManager 190, DiscountPanel 168
+   fan-out               : StoreApplication 29, ReceiptDialog 9, CheckoutPanel 8, TransactionManager 7, ConfirmPaymentDialog 6
+   SonarQube issues      : TransactionManager 13, CheckoutPanel 8, ProductPanel 8, DiscountManager 7, MemberManager 7
+
+Columns: Meth = methods counted by SonarQube; +anon = the same plus the methods written inside
+anonymous inner classes (javap); Anon = anonymous inner classes; Out/In = other application
+classes this class depends on / that depend on it; GUI kit = needs javax.swing or java.awt.
+CSV copy: analysis/reverse-engineering/output/class-metrics.csv

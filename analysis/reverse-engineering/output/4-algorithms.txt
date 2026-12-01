@@ -1,0 +1,34 @@
+
+== 4. Source of the three recovered algorithms (line-numbered)
+
+-- 4a Best discount: DiscountManager.getMaxDiscount (57-75) and Discount.isDiscountAvailable (56-66)
+    57      public Discount getMaxDiscount(Customer customer) {
+    58          Optional<Discount> discountOptional = discountList.stream()
+    59                  .filter(d -> {
+    60                      if (!d.isDiscountAvailable()) return false;
+    61                      if (!d.isMemberOnly()) return true;
+    62                      if (customer instanceof Member) {
+    63                          int loyaltyPoint = ((Member) customer).getLoyaltyPoint();
+    64                          String code = d.getCode().toUpperCase();
+    65                          if (code.equals("MEMBER_FIRST") && loyaltyPoint != -1)
+    66                              return false;
+    67                          if (code.equals("MEMBER_SUBSEQ") && loyaltyPoint == -1)
+    68                              return false;
+    69                          return true;
+    70                      }
+    71                      return false;
+    72                  }).max(Comparator.comparing(Discount::getPercent));
+    73  
+    74          return discountOptional.isPresent() ? discountOptional.get() : null;
+    75      }
+    56      public boolean isDiscountAvailable() {
+    57          if (start == null) return true;
+    58  
+    59          Date today = new Date();
+    60          if (start.after(today)) return false;
+    61  
+    62          if (period < 0) return true;
+    63  
+    64          Date end = Util.addDate(start, period);
+    65          return !end.before(today);
+    66      }

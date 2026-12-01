@@ -1,0 +1,90 @@
+
+== 5. Data smell evidence (legacy-pos/data-sample, unmodified)
+
+-- DS-1 Repeated group: member id and date repeated on every line of a sale
+   Transactions.dat (id,product,member,quantity,date):
+      1,CLO/1,F42563743156,2,2013-09-28
+      1,MUG/1,F42563743156,3,2013-09-28
+      2,STA/1,PUBLIC,1,2013-09-29
+      3,STA/2,R64565FG4,2,2013-09-30
+   (id, member, date) combinations and how many lines repeat them:
+      2 1,F42563743156,2013-09-28
+      1 2,PUBLIC,2013-09-29
+      1 3,R64565FG4,2013-09-30
+
+-- DS-2 Missing facts: a sale line has 5 columns - no price, discount, points or payment
+   columns per line in Transactions.dat: 5 
+
+-- DS-3 Hidden foreign key: the category lives inside the product id
+   product ids: CLO/1 CLO/2 DIA/1 DIA/2 MUG/1 MUG/2 SNA/1 SNA/2 STA/1 STA/2 
+   products per id prefix:
+      2 CLO
+      2 DIA
+      2 MUG
+      2 SNA
+      2 STA
+   prefixes not present in Category.dat: 0
+
+-- DS-4 Key in the file name and redundant rows: vendor files
+   checksum of each vendor file (identical checksum = identical content):
+      f2a47b15ccd3eb0bd989626beb532db5 VendorsCLO.dat
+      f2a47b15ccd3eb0bd989626beb532db5 VendorsDIA.dat
+      f2a47b15ccd3eb0bd989626beb532db5 VendorsMUG.dat
+      f2a47b15ccd3eb0bd989626beb532db5 VendorsSNA.dat
+      f2a47b15ccd3eb0bd989626beb532db5 VendorsSTA.dat
+   vendor lines in total: 20; distinct lines: 4
+      5 ArtWorks Stationary Store,All kinds of Stationary and Gifts
+      5 Nancy’s Gifts,Best of the best gifts from Nancy’s
+      5 Office Sovenirs,One and only Office Sovenirs
+      5 Pen’s and Such,Sovenirs and gifts for all occasions
+
+-- DS-5 Sentinel values instead of types
+   Discounts.dat lines containing ALWAYS: 2 (the word appears 4 times)
+      1:MEMBER_FIRST,First purchase by member,ALWAYS,ALWAYS,20,M
+      2:MEMBER_SUBSEQ,Subsequent purchase by member,ALWAYS,ALWAYS,10,M
+   Discounts.dat applicable-to flags:  3 A; 2 M;
+   Members.dat rows with loyalty -1:
+      3:Ang Lee,R64565FG4,-1
+
+-- DS-6 Pseudo-member PUBLIC used as a member id
+      3:2,STA/1,PUBLIC,1,2013-09-29
+   'PUBLIC' rows in Members.dat: 0
+
+-- DS-7 Plain-text passwords (shown masked here)
+      Stacy,********  (password of 7 characters readable in the file)
+      Johny,********  (password of 8 characters readable in the file)
+
+-- DS-8 No schema: no header, no quoting, no types, no final newline
+   Category.dat       rows=5   first field of line 1=CLO                    quote characters=0 final newline=no
+   Discounts.dat      rows=5   first field of line 1=MEMBER_FIRST           quote characters=0 final newline=no
+   Members.dat        rows=11  first field of line 1=Yan Martel             quote characters=0 final newline=no
+   Products.dat       rows=10  first field of line 1=CLO/1                  quote characters=0 final newline=no
+   Storekeepers.dat   rows=2   first field of line 1=Stacy                  quote characters=0 final newline=no
+   Transactions.dat   rows=4   first field of line 1=1                      quote characters=0 final newline=no
+   VendorsCLO.dat     rows=4   first field of line 1=Nancy’s Gifts        quote characters=0 final newline=no
+   VendorsDIA.dat     rows=4   first field of line 1=Nancy’s Gifts        quote characters=0 final newline=no
+   VendorsMUG.dat     rows=4   first field of line 1=Nancy’s Gifts        quote characters=0 final newline=no
+   VendorsSNA.dat     rows=4   first field of line 1=Nancy’s Gifts        quote characters=0 final newline=no
+   VendorsSTA.dat     rows=4   first field of line 1=Nancy’s Gifts        quote characters=0 final newline=no
+   number formats used for the price column: 21.45 12.5 5.5 2.5 10.25 9.5 2 1 5.75 3.15 
+
+-- DS-9 Spelling errors in master data
+   Stationary: 11 occurrence(s) in Category.dat VendorsCLO.dat VendorsDIA.dat VendorsMUG.dat VendorsSNA.dat VendorsSTA.dat 
+   Sovenirs: 15 occurrence(s) in VendorsCLO.dat VendorsDIA.dat VendorsMUG.dat VendorsSNA.dat VendorsSTA.dat 
+   momento: 1 occurrence(s) in Products.dat 
+
+-- DS-10 Sample data is the only safe migration source (legacy rewrites its own files)
+   member ids on sale lines in data-sample: 3 of 4 lines
+   after one run with a new sale, probe P1 (section 6) shows them all rewritten as PUBLIC
+
+-- DS-11 Contradiction between files: 'never purchased' member who has a sale
+   Members.dat     : Ang Lee,R64565FG4,-1
+   Transactions.dat: 3,STA/2,R64565FG4,2,2013-09-30
+
+-- Referential check: do the sale lines point at existing rows?
+   product ids not found in Products.dat: 0
+   member ids not found in Members.dat  : 0
+
+-- Control totals (used to validate the migration in Phase 5)
+   Products.dat: 10 rows, 3912 units in stock, stock value 30244.00
+   Members.dat : 11 rows, 20698 loyalty points (-1 counted as 0)

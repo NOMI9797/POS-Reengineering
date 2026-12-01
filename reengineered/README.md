@@ -11,8 +11,11 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py test              # run all tests
+python manage.py import_legacy ../legacy-pos/data-sample    # load the legacy data, once, on an empty database
 python manage.py runserver
 ```
+
+`import_legacy` prints a validation report (rows read, imported and rejected per file; data fixes; row counts; foreign-key check). Add `--strict` to import nothing if any row is rejected. See `docs/07-data-restructuring.md`.
 
 ## Configuration (environment variables)
 
@@ -38,5 +41,12 @@ Database       SQLite (dev/test) / PostgreSQL           ← Member B
 | `core` | Shared value objects (`Money`) | `util/Util.java`, `double` money fields |
 | `members` | Members and loyalty points | `customer/member/*` |
 | `inventory` | Categories, products, stock | `category/*`, `product/*` |
+| `vendors` | Vendors and the categories they supply | `vendor/*`, `Vendors<CAT>.dat` |
+| `discounts` | Discount table | `discount/*` |
+| `sales` | Sales and sale lines | `transaction/*` |
+| `accounts` | Storekeeper access (Django `User`) | `storekeeper/*` |
+| `legacy_import` | One-off migration of the legacy `.dat` files | every `load()` method, `Util.splitCsv` |
 
-Apps still to be added: `discounts`, `sales` (checkout), `accounts` (storekeeper login), `vendors`.
+Data access rule: services call `<app>/repositories.py`; only repositories use `Model.objects` (refactoring B1). The base class is `core/repository.py`.
+
+Still to be added by Member C: discount and checkout services, storekeeper login and the pages.

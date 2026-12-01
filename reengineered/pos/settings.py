@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'sales',
     'accounts',
     'legacy_import',
+    'reports',
 ]
 
 MIDDLEWARE = [
@@ -122,6 +123,11 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'Asia/Singapore'  # legacy store location (NUS)
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/login/'
+LOYALTY_REDEMPTION_VALUE = os.environ.get('POS_LOYALTY_REDEMPTION_VALUE', '5.00')
+LOYALTY_DOLLARS_PER_POINT = os.environ.get('POS_LOYALTY_DOLLARS_PER_POINT', '10.00')
 
 USE_I18N = True
 

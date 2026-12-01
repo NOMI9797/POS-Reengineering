@@ -49,4 +49,4 @@ Database       SQLite (dev/test) / PostgreSQL           ← Member B
 
 Data access rule: services call `<app>/repositories.py`; only repositories use `Model.objects` (refactoring B1). The base class is `core/repository.py`.
 
-Still to be added by Member C: discount and checkout services, storekeeper login and the pages.
+The application includes authenticated pages for checkout, categories, members, products, understock orders, discounts and reports. Create a Django superuser (`python manage.py createsuperuser`) to sign in; authentication uses Django's built-in user store. See `../docs/09-forward-engineering-member-C.md` for architecture and regression coverage.

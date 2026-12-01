@@ -1,0 +1,2 @@
+{% extends 'core/base.html' %}{% block content %}<h2>{{ title }}</h2><form method="post">{% csrf_token %}{% for field in fields %}<label>{{ field }} <input name="{{ field }}" {% if field == 'start_date' %}type="date"{% endif %}></label><br>{% endfor %}<button type="submit">Save</button></form>
+<h3>Current records</h3><ul>{% for row in rows %}<li>{{ row }}</li>{% empty %}<li>No records</li>{% endfor %}</ul>{% endblock %}

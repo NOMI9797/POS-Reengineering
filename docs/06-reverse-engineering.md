@@ -40,6 +40,9 @@ Every number in this document comes from a tool run on the unmodified legacy cod
 ./analysis/reverse-engineering/reverse-engineering.sh 3         # or one section only
 ```
 
+![Terminal: SonarScanner analyses the unmodified legacy code](screenshots/member-b/b01-sonar-scan.png)
+*Terminal: `run-sonar-scan.sh` compiles the legacy code and sends it to SonarQube (ANALYSIS SUCCESSFUL).*
+
 | Section of the script | Content | Saved in `analysis/reverse-engineering/output/` |
 |---|---|---|
 | 1 | Metrics per class (SonarQube + javap + jdeps) | `1-class-metrics.txt`, `class-metrics.csv` |
@@ -140,6 +143,9 @@ Source: `analysis/reverse-engineering/output/class-metrics.csv`.
 | MemberPanelListener | GUI | 11 | 5 | 1 | 1 | 0 | 0 | 1 | 2 | no | 0 | **1**: callback interface |
 | Customer | business | 8 | 4 | 1 | 1 | 0 | 0 | 0 | 10 | no | 0 | **1**: interface with `getId()` |
 | **Total (40)** | | **3,901** | **2,848** | **219** | **255** | **541** | **351** | | | | **100** | |
+
+![Terminal: metrics per class from SonarQube, javap and jdeps](screenshots/member-b/b02-class-metrics.png)
+*Terminal: section 1 of the script. The table above is this output plus the responsibilities column. The lower part lists the six business classes that need the GUI toolkit and the five highest classes per measure.*
 
 ![Cyclomatic complexity per file in SonarQube](screenshots/member-b-sonar/sonar-b02-complexity-by-file.png)
 *SonarQube, Measures → Complexity → Cyclomatic complexity, shown per file.*
@@ -432,6 +438,12 @@ Smells S-01 to S-13 keep the numbers given by Member A in docs/05 §2.1. **S-14 
 
 ![SonarQube issues grouped by rule](screenshots/member-b-sonar/sonar-b05-issues-by-rule.png)
 *SonarQube, Issues, grouped by rule: the counts used in the "Evidence" column.*
+
+![Terminal: SonarQube issues by rule read through the Web API](screenshots/member-b/b03-sonar-issues.png)
+*Terminal: section 2 of the script. The same counts with the rule keys, the classes they are in, the long and complex methods, and the duplicated blocks.*
+
+![Terminal: grep evidence for code smells S-01 to S-05](screenshots/member-b/b04-code-smells.png)
+*Terminal: section 3 of the script, first part (S-01 to S-05). The full output for S-01 to S-14 is in `output/3-code-smells.txt`.*
 
 ### 3.5.2 S-01 Large class with mixed responsibilities
 
@@ -752,6 +764,9 @@ Smells DS-1 to DS-10 keep the numbers of docs/05 §2.3. **DS-11 and DS-12 are ne
    Transactions.dat: 3,STA/2,R64565FG4,2,2013-09-30
 ```
 
+![Terminal: data smell evidence from the legacy sample data](screenshots/member-b/b05-data-smells.png)
+*Terminal: section 5 of the script, first part (DS-1 to DS-8). The full output is in `output/5-data-smells.txt`.*
+
 **What is consistent.** The same script checks the links that do hold in the sample data: all 10 product prefixes are categories, all product ids on sale lines exist in `Products.dat`, and all member ids on sale lines exist in `Members.dat` (0 missing in each check). It also records the control totals that Phase 5 uses to prove the migration: 10 products, 3,912 units in stock, stock value 30,244.00; 11 members, 20,698 loyalty points.
 
 **Note on DS-11 for Member C.** Probe P7 shows that the legacy program gives `R64565FG4` the discount `MEMBER_FIRST`, because it only looks at the `-1`. After deviation D-B1 this member counts as a returning customer. The regression case for `R64565FG4` in docs/05 §3.2 has to follow the decision recorded in docs/07.
@@ -780,6 +795,9 @@ P4 stored: MUG/3,Mug, Large,Big,10,5.0,777,2,5
 P4 reloaded name='Mug' desc='Large' qty=0 price=10.0
 P5 java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
 ```
+
+![[landscape] Terminal: defect probes P1 to P8 re-run on the legacy code](screenshots/member-b/b06-defect-probes.png)
+*Terminal: section 6 of the script. All eight probes reproduce on 1 Dec 2026.*
 
 **Found by code reading in this phase (not executed)**
 

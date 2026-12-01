@@ -179,6 +179,10 @@ CREATE TABLE IF NOT EXISTS "inventory_product" (
 );
 ```
 
+![Terminal: the Django migrations create the schema on an empty database](screenshots/member-b/b07-create-schema.png)
+
+![Terminal: the schema of the new tables as the sqlite3 shell prints it](screenshots/member-b/b09-schema.png)
+
 ### 5.3.4 Rules the database now enforces
 
 In the legacy system a bad value was accepted by the file and only (sometimes) noticed by the code. Now the database refuses it, whoever writes to it. Script section 5 tries seven bad statements directly in `sqlite3`; every one fails:
@@ -420,6 +424,8 @@ Legacy import from ../legacy-pos/data-sample
    foreign-key check                       : OK
 ```
 
+![Terminal: import_legacy on the legacy sample data with its validation report](screenshots/member-b/b08-import-report.png)
+
 The key property is in part 1: for every file, **read = imported + rejected**. A row cannot disappear without a trace.
 
 ### 5.7.2 Independent check with other tools
@@ -455,6 +461,8 @@ integrity_check
 ---------------
 ok
 ```
+
+![Terminal: row counts and control totals, legacy files against the database](screenshots/member-b/b10-independent-checks.png)
 
 Row counts show that no row was lost. Control totals show that the **values** inside the rows did not change: if one quantity or price had been read wrongly, the stock value would differ.
 
@@ -502,9 +510,13 @@ The passwords:
 
 username  stored_password                        length
 --------  -------------------------------------  ------
-Stacy     pbkdf2_sha256$1000000$dux17xPv939k...  89
-Johny     pbkdf2_sha256$1000000$8nkEmwbI0FK6...  89
+Stacy     pbkdf2_sha256$1000000$hcrfbdKj1k9X...  89
+Johny     pbkdf2_sha256$1000000$IZnTtZLm3T6H...  89
 ```
+
+The characters after the last `$` are the salt. It is random, so it is different every time the migration runs; the browser screenshot in §5.7.4 comes from an earlier run and shows another salt for the same user.
+
+![Terminal: legacy file rows and the same data in the new tables](screenshots/member-b/b11-before-after.png)
 
 ### 5.7.4 The migrated tables in the browser
 
@@ -541,6 +553,8 @@ All tests run with `python manage.py test` (171 in total: 44 by Member A, 127 by
 | `legacy_import/tests/test_mappers.py` | 24 | Every legacy column goes to the right field; **P4 fixed** |
 | `legacy_import/tests/test_import_sample.py` | 24 | The counts and values above; D-B1; hashed passwords; curly apostrophes |
 | `legacy_import/tests/test_import_rejections.py` | 18 | **P5 fixed**: bad rows rejected and reported; all-or-nothing; strict mode |
+
+![Terminal: the 171 automated tests pass; tests per area of the data layer](screenshots/member-b/b12-tests.png)
 
 The four tests the team guide asks for:
 

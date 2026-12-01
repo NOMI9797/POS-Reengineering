@@ -69,8 +69,8 @@ R64565FG4     Ang Lee     0               1
 sqlite> select username, substr(password, 1, 34) || '...' as stored_password, length(password) as length from auth_user;
 username  stored_password                        length
 --------  -------------------------------------  ------
-Stacy     pbkdf2_sha256$1000000$dux17xPv939k...  89    
-Johny     pbkdf2_sha256$1000000$8nkEmwbI0FK6...  89    
+Stacy     pbkdf2_sha256$1000000$hcrfbdKj1k9X...  89    
+Johny     pbkdf2_sha256$1000000$IZnTtZLm3T6H...  89    
 
 -- DS-8  constraints the database now enforces (each statement must fail)
 sqlite> update inventory_product set quantity = -1 where code = 'CLO/1';

@@ -15,35 +15,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-SHOTS = DOCS / "screenshots" / "member-b"
 
 SECTIONS = [
     ("2. Phase 3: Reverse Engineering", "06-reverse-engineering.md"),
     ("3. Phase 5: Data Restructuring", "07-data-restructuring.md"),
     ("4. Code Restructuring: Refactorings B1–B3", "08-refactorings-member-B.md"),
 ]
-
-# terminal screenshots captured by Member B (docs/member-b-live-demo.md, part 4);
-# each is included in the report only once the file exists
-TERMINAL_SHOTS = [
-    ("b01-sonar-scan.png", "SonarScanner analyses the unmodified legacy code (ANALYSIS SUCCESSFUL)"),
-    ("b02-class-metrics.png", "reverse-engineering.sh section 1: metrics per class from SonarQube, javap and jdeps"),
-    ("b02b-class-metrics-summary.png", "Section 1: business classes that depend on the GUI toolkit, and the five highest per measure"),
-    ("b03-sonar-issues.png", "Section 2: SonarQube issues grouped by rule"),
-    ("b04-code-smells.png", "Section 3: grep evidence for the code smells"),
-    ("b04b-code-smells.png", "Section 3 (continued)"),
-    ("b05-data-smells.png", "Section 5: data smell evidence from the legacy sample data"),
-    ("b05b-data-smells.png", "Section 5 (continued)"),
-    ("b06-defect-probes.png", "Section 6: defect probes P1 to P8 re-run on the legacy code"),
-    ("b07-create-schema.png", "run-migration.sh section 1: the schema created by the Django migrations"),
-    ("b08-import-report.png", "Section 2: import_legacy and its validation report"),
-    ("b09-schema.png", "Section 3: the schema as the sqlite3 shell prints it"),
-    ("b10-independent-checks.png", "Section 4: row counts and control totals, file against database"),
-    ("b11-before-after.png", "Section 5: legacy file rows and the same data in the new tables"),
-    ("b11b-constraints.png", "Section 5: seven statements rejected by the new constraints"),
-    ("b12-tests.png", "Section 6: the automated tests pass"),
-]
-
 
 def body_of(filename: str) -> list[str]:
     """A section document without its own title block, adapted for md2docx."""
@@ -67,6 +44,8 @@ def body_of(filename: str) -> list[str]:
                 # an image followed by an italic caption line: use the caption as the figure text
                 path = out[previous][out[previous].rindex("]("):]
                 text = caption.group(1).replace("`", "")
+                if out[previous].startswith("![[landscape] "):       # md2docx: own landscape page
+                    text = "[landscape] " + text
                 out[previous] = f"![{text}{path}"
                 continue
             out.append(caption.group(1))        # md2docx has no italics: keep the words
@@ -161,12 +140,6 @@ All 171 tests of the reengineered system pass: 44 written by Member A and 127 wr
 | P4 | `Mug, Large` reloads as name `Mug`, description `Large`, quantity 0 | The name survives import and reload unchanged | `test_quoted_comma_survives_import_and_reload` |
 | P5 | One malformed line: `ArrayIndexOutOfBoundsException`, the application cannot start | The line is rejected with a reason; the other rows import | `test_malformed_row_is_rejected_and_the_rest_still_import` |
 """.splitlines()
-    present = [(name, caption) for name, caption in TERMINAL_SHOTS if (SHOTS / name).exists()]
-    if present:
-        out += ["", "### 5.2 Tool evidence: terminal steps", "",
-                "Each screenshot shows one script section run on Member B's laptop.", ""]
-        for name, caption in present:
-            out += [f"![{caption}](screenshots/member-b/{name})", ""]
     return out
 
 

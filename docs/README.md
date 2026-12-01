@@ -11,6 +11,7 @@
 | [07-data-restructuring.md](07-data-restructuring.md) | Phase 5: new schema and ER diagram, normalisation, migration design, inconsistencies resolved, validation report | Member B |
 | [08-refactorings-member-B.md](08-refactorings-member-B.md) | Member B's 3 refactorings (B1–B3) with before/after code, deviations D-B1…5 | Member B |
 | [09-forward-engineering-member-C.md](09-forward-engineering-member-C.md) | Phase 6: technology and layered architecture, feature routes, legacy/new comparison, class-to-file mapping, refactorings C1–C3, test result, application screenshots | Member C |
+| [10-refactorings-member-C.md](10-refactorings-member-C.md) | Member C's 3 refactorings (C1–C3) with before/after code and tests | Member C |
 | [Member-C-Report.md](Member-C-Report.md) | Member C report section (summary of Phase 6) | Member C |
 | [Member-C-Slides.md](Member-C-Slides.md) | Member C slide outline | Member C |
 | [member-b-live-demo.md](member-b-live-demo.md) | How to run Phase 3 and Phase 5 live, what to explain, screenshot checklist | Member B |

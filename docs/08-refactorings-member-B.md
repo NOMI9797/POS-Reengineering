@@ -179,7 +179,7 @@ def add(self, sale, lines):
 
 | Implementation | |
 |---|---|
-| Commit | `50a7ba3` |
+| Commit | `52697d5` |
 | Code | `reengineered/core/repository.py`; `repositories.py` in `inventory/`, `members/`, `discounts/`, `vendors/`, `sales/`, `accounts/`; `inventory/services.py`, `members/services.py` |
 | Tests | `inventory/tests/test_repositories.py` (16), `members/tests/test_member_repository.py` (6), `vendors/tests/test_vendors.py` (4), `sales/tests/test_sales.py` (14): 40 tests, all passing; the discount repository is tested in `discounts/tests/test_discount_model.py` |
 
@@ -310,7 +310,7 @@ with open(path, encoding="utf-8", newline="") as handle:
 
 | Implementation | |
 |---|---|
-| Commit | `6888450` (mappers); table definitions in `0b6ce42` |
+| Commit | `eee46cf` (mappers); table definitions in `b3619b9` |
 | Code | `reengineered/legacy_import/mappers.py`; `models.py` in `inventory/`, `vendors/`, `discounts/`, `sales/` |
 | Tests | `legacy_import/tests/test_mappers.py`: 24 tests, all passing (no database needed) |
 
@@ -446,7 +446,7 @@ What the user sees when one line is wrong:
 
 | Implementation | |
 |---|---|
-| Commit | `1c84b29` |
+| Commit | `ea1bab1` |
 | Code | `reengineered/legacy_import/importer.py`, `report.py`, `management/commands/import_legacy.py`; `LOGGING` in `pos/settings.py` |
 | Tests | `legacy_import/tests/test_import_rejections.py` (18) and `test_import_sample.py` (24): 42 tests, all passing |
 

@@ -1550,7 +1550,7 @@ def add(self, sale, lines):
 
 | Implementation | |
 |---|---|
-| Commit | `50a7ba3` |
+| Commit | `52697d5` |
 | Code | `reengineered/core/repository.py`; `repositories.py` in `inventory/`, `members/`, `discounts/`, `vendors/`, `sales/`, `accounts/`; `inventory/services.py`, `members/services.py` |
 | Tests | `inventory/tests/test_repositories.py` (16), `members/tests/test_member_repository.py` (6), `vendors/tests/test_vendors.py` (4), `sales/tests/test_sales.py` (14): 40 tests, all passing; the discount repository is tested in `discounts/tests/test_discount_model.py` |
 
@@ -1679,7 +1679,7 @@ with open(path, encoding="utf-8", newline="") as handle:
 
 | Implementation | |
 |---|---|
-| Commit | `6888450` (mappers); table definitions in `0b6ce42` |
+| Commit | `eee46cf` (mappers); table definitions in `b3619b9` |
 | Code | `reengineered/legacy_import/mappers.py`; `models.py` in `inventory/`, `vendors/`, `discounts/`, `sales/` |
 | Tests | `legacy_import/tests/test_mappers.py`: 24 tests, all passing (no database needed) |
 
@@ -1813,7 +1813,7 @@ What the user sees when one line is wrong:
 
 | Implementation | |
 |---|---|
-| Commit | `1c84b29` |
+| Commit | `ea1bab1` |
 | Code | `reengineered/legacy_import/importer.py`, `report.py`, `management/commands/import_legacy.py`; `LOGGING` in `pos/settings.py` |
 | Tests | `legacy_import/tests/test_import_rejections.py` (18) and `test_import_sample.py` (24): 42 tests, all passing |
 
@@ -1872,17 +1872,18 @@ All 171 tests of the reengineered system pass: 44 written by Member A and 127 wr
 
 | Commit | Content |
 | --- | --- |
-| `0b6ce42` | Data restructuring: add product, vendor, discount and sale tables |
-| `50a7ba3` | Refactoring B1: extract data access into repository classes |
-| `6888450` | Refactoring B2: replace toString() file format with explicit row mappers |
-| `1c84b29` | Refactoring B3: validated row-level import instead of swallowed errors |
-| `44d2bb6` | SonarQube setup: find the base profile on newer servers |
-| `02b7062` | Reverse engineering: add reproducible metrics and smell evidence tool |
-| `af38465` | Data restructuring: add migration validation tool and ER diagram generator |
-| `0c31338` | Reverse engineering: count same-package dependencies and add DS-12 evidence |
-| `3bf9c68` | Docs: Phase 3 reverse engineering with SonarQube evidence |
-| `28afe43` | Docs: Phase 5 data restructuring with migration evidence |
-| `1be33b2` | Docs: refactoring log B1-B3 with before/after code and deviations |
+| `b3619b9` | Data restructuring: add product, vendor, discount and sale tables |
+| `52697d5` | Refactoring B1: extract data access into repository classes |
+| `eee46cf` | Refactoring B2: replace toString() file format with explicit row mappers |
+| `ea1bab1` | Refactoring B3: validated row-level import instead of swallowed errors |
+| `5782c59` | SonarQube setup: find the base profile on newer servers |
+| `49514b8` | Reverse engineering: add reproducible metrics and smell evidence tool |
+| `e2b7986` | Data restructuring: add migration validation tool and ER diagram generator |
+| `54c159a` | Reverse engineering: count same-package dependencies and add DS-12 evidence |
+| `f0a7972` | Docs: Phase 3 reverse engineering with SonarQube evidence |
+| `7fa2527` | Docs: Phase 5 data restructuring with migration evidence |
+| `72482d5` | Docs: refactoring log B1-B3 with before/after code and deviations |
+| `254efb2` | Docs: Member B report, live demo guide, index and risk register update |
 
 ### 6.2 How to run
 

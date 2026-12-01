@@ -102,11 +102,28 @@ def checkout(request):
     if request.method == "POST":
         try:
             items = []
-            for line in request.POST.get("items", "").splitlines():
-                code, quantity = line.split(",", 1)
-                items.append((code.strip(), int(quantity)))
+            for line_number, line in enumerate(request.POST.get("items", "").splitlines(), start=1):
+                line = line.strip()
+                if not line:
+                    continue
+                parts = line.split(",")
+                if len(parts) != 2 or not parts[0].strip() or not parts[1].strip():
+                    raise ValidationError(
+                        f"Item on line {line_number} is incomplete. Use PRODUCT-CODE,quantity (for example, CLO/1,2).")
+                code, quantity_text = (part.strip() for part in parts)
+                try:
+                    quantity = int(quantity_text)
+                except ValueError as exc:
+                    raise ValidationError(f"Quantity on line {line_number} must be a whole number.") from exc
+                items.append((code, quantity))
+            if not items:
+                raise ValidationError("Enter at least one product as PRODUCT-CODE,quantity.")
+            try:
+                redeem_points = int(request.POST.get("redeem_points", "0"))
+            except ValueError as exc:
+                raise ValidationError("Points to redeem must be a whole number.") from exc
             result = CheckoutService().complete(items, request.POST.get("member_id") or None,
-                            request.POST.get("payment", "0"), int(request.POST.get("redeem_points", "0")))
+                            request.POST.get("payment", "0"), redeem_points)
             request.session["receipt"] = {"sale_id": result["sale"].pk, "subtotal": str(result["subtotal"]),
                  "discount_amount": str(result["discount_amount"]), "total": str(result["total"]),
                  "change": str(result["change"]), "earned": result["earned"],

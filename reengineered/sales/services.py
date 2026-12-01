@@ -26,6 +26,8 @@ class CheckoutService:
             payment = Decimal(str(payment))
         except InvalidOperation as exc:
             raise ValidationError("Payment must be a valid amount") from exc
+        if not payment.is_finite():
+            raise ValidationError("Payment must be a valid amount")
         if payment < 0 or payment.as_tuple().exponent < -2:
             raise ValidationError("Payment must be non-negative with at most 2 decimals")
         if not isinstance(redeem_points, int) or redeem_points < 0:
@@ -45,7 +47,7 @@ class CheckoutService:
                     raise ValidationError("Quantity must be between 1 and 9999")
                 product = self.products.get(code)
                 if product is None:
-                    raise ValidationError(f"Product {code} not found")
+                    raise ValidationError(f"Product '{code}' was not found. Check the product code.")
                 if merged[code] > product.quantity:
                     raise ValidationError("Exceeded inventory quantity.")
             products = {code: self.products.get(code) for code in merged}

@@ -85,6 +85,8 @@ The source-level count for this design is six legacy manager/business classes wi
 
 Tests map the service rules to concrete examples in `sales/tests/test_checkout_service.py` and inventory/discount service tests; the existing repository/model suite covers persistence invariants and B's import tests cover migrated sample data. The sample case above is asserted exactly. Verification: `python manage.py check` reported no issues and `python manage.py test` ran **189 tests, OK**. The supported Python versions are 3.12 and 3.13 (`reengineered/README.md`); the run saved in `analysis/forward-engineering/test-output.txt` used Python 3.12.13 and Django 5.2.19.
 
+![Terminal: the combined Django test suite run on the merged main branch (189 tests, OK)](screenshots/member-c/ui-10-tests.png)
+
 ## Application screenshots
 
 The pages below were captured from the running application (`python manage.py runserver`) on a database filled by `python manage.py import_legacy ../legacy-pos/data-sample`, logged in as the migrated storekeeper `Stacy`.
